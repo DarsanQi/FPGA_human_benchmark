@@ -1,17 +1,5 @@
-# PRNG Pseudo-Random Number Generator
+# Pseudo-random number generator
 
-## How it works:
+The [generator](prng.v) is an 8-bit linear-feedback shift register in the game. It starts at 31 when `iReset` goes high. On each rising clock edge, it shifts left and inserts the XOR of bits 7, 5, 4 and 3. The reaction timer and memory game use its output.
 
-
-
-
-## Inputs:
-It takes `clk` and `iReset` as an input. RESET MUST BE TOGGLED in order for the PRNG to work.
-
-It also takes a parameter `N`, which is the size of the Linear Feedback Shift Regsiter. The parameter `N` is the number of bits, by default 8. This means that the pattern will repeat 2^`N` clock cycles. Unless more random-ness is needed, do not change `N`.
-
-It also has a localparam `seed`, which can be set to any `N`-bit number. This seed determines the repeating pattern of the PRNG.
-
-## Outputs:
-
-`[N-1 : 0] oOutput` is the `N`-bit output of the PRNG. You may shave off bits if all `N` bits aren't used.
+The taps are written for the default width of eight. Changing the width also requires choosing and checking the feedback taps.

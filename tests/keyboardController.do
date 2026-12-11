@@ -1,49 +1,24 @@
 vlib work
+vlog ../src/MouseWithKeyboard/Keyboard_Code_To_Signals.v
+vsim code_to_signal
 
-vlog ../src/keyboardController.v
+add wave last_data_received key_pressed reset enter_pressed
 
-vsim keyboard_controller
+proc send_byte {code} {
+    force last_data_received $code
+    force key_pressed 0
+    run 10ns
+    force key_pressed 1
+    run 10ns
+    force key_pressed 0
+    run 10ns
+}
 
-log {/*}
+force reset 1
+send_byte 16#00
+force reset 0
 
-add wave {/*}
-
-
-
-#Simulate Enter key press
-
-force {reset_n} 0
-force {scan_code_ready} 1
-force {scan_code} 8'h5A
-force {clk} 0 0ns, 1 5ns -r 10ns
-run 20ns
-
-
-# Now simulate Enter key release (break code)
-force {scan_code_ready} 1
-force {scan_code} 8'hF0 
-run 10ns 
-
-force {scan_code_ready} 1
-force {scan_code} 8'h5A 
-run 10ns
-
-# Clear the scan_code_ready to indicate the end of the scan code transmission
-force {scan_code_ready} 0
-run 10ns
-
-
-#simulate space key press
-force {reset_n} 0
-force {scan_code_ready} 1
-force {scan_code} 8'h29
-force {clk} 0 0ns, 1 5ns -r 10ns
-run 10ns
-
-
-
-
-
-
-
-
+# Enter make, then its two-byte break. Inspect enter_pressed after each byte.
+send_byte 16#5A
+send_byte 16#F0
+send_byte 16#5A

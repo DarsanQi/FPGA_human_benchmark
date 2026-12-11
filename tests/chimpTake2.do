@@ -1,10 +1,10 @@
 vlib work
 
-vlog prng.v
-vlog chimpTake2MouseClick.sv
-vlog chimpTake2ControlPath.sv
-vlog chimpTake2DataPath.sv
-vlog chimpTake2.sv
+vlog ../src/prng/prng.v
+vlog -sv ../src/chimpTake2/chimpTake2MouseClick.sv
+vlog -sv ../src/chimpTake2/chimpTake2ControlPath.sv
+vlog -sv ../src/chimpTake2/chimpTake2DataPath.sv
+vlog -sv ../src/chimpTake2/chimpTake2.sv
 vsim chimpTake2
 
 log -r /*

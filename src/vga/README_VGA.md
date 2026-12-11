@@ -1,36 +1,10 @@
-# VGA Drivers/Modules
+# VGA output
 
-## How it works:
+The [board module](VGA.v) connects the games to [VGAcontrol](VGAcontrol.sv). On the falling edge of vertical sync, the controller starts drawing the next 320×240 frame. It draws the background first, then the score digits or memory grid for the selected game, then the mouse cursor.
 
-The VGA uses two blocks of on-chip BRAM memory in order to implement a dual-buffering, 60Hz display.
+- `iMode` selects the menu (0), reaction game (1) or memory game (2).
+- `reactScreen` selects the reaction game's ready, wait, go or score background. The score digits come from `currentScore`.
+- `board[x][y]` is one cell of the 8×8 memory grid. Bit 6 marks an active cell, bit 5 shows or hides its number, and bits 4 through 0 hold that number.
+- `iMouseX` and `iMouseY` position the cursor. The controller sends pixel coordinates, colour and a write enable to the [VGA adapter](vga_adapter).
 
-
-
----
-## Internal Interfacing:
-
-### From chimp
-
-VGAencoder.v has an input port of the form `input reg [6:0] arr [2:0] [2:0] `.
-
-The two 3-bit signals represent the position in the 8x8 array.
-
-The 7-bit signal comprises the least significant 5 bits representing the number stored in the cell, and the two most significant bits reprsenting a one-hot-encoding for where the box is active, and whether the number is showing respectively (both signals active high).
-
-For example, { 1 0 0 0 0 1 0 } @ { 1 0 0 } { 0 1 0 } would represent a cell with value 2 at x=4 and y=2, that is active but the number is hidden.
-
-### From reaction
-
-VGAencoder.v has a 1-bit input port `iReactionScreen` which goes high when the test is in its WAIT state, and low when its in its CLICK state.
-
-### From the PS/2 mouse
-
-VGAencoder.v has 2 multi-bit input ports,`iMouseX` and `iMouseY` repersenting the x and y coordinate of the current position of the mouse cursor on a 320px x 240px screen.
-
-### From the main menu
-
-VGAencoder.v has a 2-bit input port `[1:0] iGameMode` which directs which of the three game modes to display on the screen. `iGameMode` is `00` if the Main Menu is being displayed, `01` if the React game is being displayed, and `10` if the Chimp game is being displayed. `11` should never be the value at this port and indicates an issue.
-
-
-
-
+The [MIF files](mifs) hold the images and digits. Several ROM wrappers instantiated by the controller, including `scorerom` and `rom0`, are missing from the public source.

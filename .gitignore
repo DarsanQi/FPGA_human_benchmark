@@ -1,0 +1,6 @@
+.DS_Store
+/work/
+/tests/work/
+*.wlf
+*.vvp
+transcript
